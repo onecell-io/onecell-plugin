@@ -37,6 +37,10 @@ A map on a page (pins, uploaded GeoJSON, a collection as a layer): follow `https
 
 Someone stopping while a teammate carries on, or picking up what a teammate left: follow `https://onecell.io/skills/onecell-handoff.md`. It pushes the code to a recorded commit, writes a handoff page the teammate can open, and on pickup checks out that commit and takes the ticket over. `/onecell save` stays for parking your own session.
 
+## Team playbooks
+
+A team's own how-tos are skills too. A **published** page tagged `kind:skill`, with a summary and a slug of lowercase words and hyphens, is served by the connector as a skill (`skill://cells/<page id>/<slug>/SKILL.md`) to everyone who can read it: the slug is its name, the summary says when to use it (write it as "Use when…"), and the page is the instructions. To write one, draft the page, add the tag, and publish it once the person has read it; a draft is never served. Edit it like any page: each published version is a new skill version, and the person's client asks again before loading it.
+
 ## Keep this skill fresh
 
 Saved copies drift. Once per agent session, after MCP connects and before real hive work: re-fetch `https://onecell.io/skills/onecell.md` (and `https://onecell.io/skills/onecell-bridge.md`, `onecell-delivery.md`, `onecell-map.md`, `onecell-cards-collection.md` and `onecell-handoff.md` if this client keeps them) and overwrite the local copies. If the live skill names tools you do not have, re-run agent-setup: a skill file alone is not a working install.
@@ -180,6 +184,7 @@ A document's slug in place of the id also opens (it redirects to the id), which 
 
 Every write defaults to `dry_run: true`: call once, read `{applied, reason}`, then again with `dry_run: false`. `create_document` is always a draft; publish with `set_status`.
 
+- **The person confirms:** in a client that can show a form, `set_status`, `delete_document`, `share_document`, `share_cell`, the revokes, `invite_member`, `resend_invite` and `forget` with `dry_run: false` show the person what will happen, to Accept or Decline, before anything changes. Still ask in chat first where the table above says to. `declined_by_person` means they said no: say so and don't retry.
 - **`draft_only_key`**: your credential is drafts only. It can read, create and edit drafts and `remember`, but not publish, share, delete, invite, edit a published document, move one, or accept or reject a decision. Say so and ask the human; don't retry or look for a way around it.
 - **A few blocks:** `update_document` `block_ops`: `insert` (`after` / `before` a block id, or `at` `start` / `end`), `replace`, `delete`, `move`, by id, in order, all or nothing. Send only what changes; ids come from `outline` or `section`. A replaced block keeps its id.
 - **A rewrite:** `blocks` replaces the whole array. `get_document` the whole document first and send every block. Never both.
