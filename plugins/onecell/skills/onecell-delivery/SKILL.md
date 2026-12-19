@@ -54,7 +54,24 @@ The JSON block:
   and merge by id; never count one twice.
 - **Status** is the `work:` tag. A ticket with an old `state:` tag instead: read it as the
   nearest value (`in-progress` doing, `in-review` review, `parked` todo) and, when you touch
-  that ticket anyway, replace it with the `work:` tag.
+  that ticket anyway, replace it with the `work:` tag. If `list_cells` shows a `statusRule`
+  on the backlog cell, the cell does this for you: a new `work:` tag replaces the old one, and
+  its aliases convert `state:` tags. Give `status_reason` when you move a ticket, and read
+  what moved in a sprint with `status_changes` (`since` the sprint start, `to: done`).
+- **Keys** (`CMS-33`) join commits to tickets. Where the backlog cell lists `ticketPrefixes`,
+  file with `key_prefix` and resolve a key from a commit with `get_document` `key`; only fall
+  back to searching titles where no prefix is registered.
+- **Before starting a ticket, claim it**: `update_document` `claim: {minutes, session, note}`
+  (session names your thread, so your other sessions see it too). Pick work with
+  `list_documents` `unclaimed: true`. A `claimed` refusal means someone else is on it: ask them
+  before passing `take: true`. Moving to review or done ends the claim; `claim: false` ends it early.
+- **Owner and waiting on** are fields, not tags or prose: `owner` (a member, or "me") and
+  `waiting_on: {person, note}`, which puts the ticket in that person's Mentions. Use them in
+  place of `needs:<person>` tags. `list_documents` filters with `owner` and `waiting_on`.
+- **Shipped** means a merged pull request linked to the ticket. Read the ticket's `code_links`
+  (or `list_documents` with `code_state: merged` and `merged_since`) instead of checking GitHub
+  by hand; record a PR you opened with `code_links_add`, never as prose. With GitHub connected,
+  PRs naming the key link themselves.
 - **Sprint n** runs `sprint_days` days from `first_sprint + (n-1) × sprint_days`. Its tag is
   `sprint:<year of its start>-s<n>`, for example `sprint:2026-s2`.
 
